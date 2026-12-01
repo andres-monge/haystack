@@ -277,3 +277,13 @@ Code review: skipped (mechanical diff) — model-version substitution with match
 | Work | Status | Date |
 |------|--------|------|
 | Younger adult protagonists with independent supporting ages | 30 new stories vs identical baselines; 29/33 (88%) younger protagonists, 32/39 (82%) younger full cast, seven casts span both bands; freshness27/2/1; build and695tests pass; no live activation | 2026-12-01 |
+
+### Live story-variety activation — 1 December 2026
+
+- [x] Restart the resident server with verified code `60cb96c`; confirm scheduler, kiosk/image endpoints, deduplication and current public notes.
+- [x] Verify real preparation with current forecast/history and one OpenAI image render using isolated storage; preserve today's committed story and installed schedules.
+- [x] Record that new casting begins with the next preparation, scheduled for 2 December at 06:45 Madrid, with the first scheduled image at 08:00; no test story/image published to the TV.
+
+| Work | Status | Date |
+|------|--------|------|
+| Story-variety activation | live; existing story/render preserved, fresh fourteen-scene preparation and 39-second isolated OpenAI render passed; next new story due 2 December at 06:45 | 2026-12-01 |

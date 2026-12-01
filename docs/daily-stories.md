@@ -236,3 +236,42 @@ resume it; use a new directory after changing them. A different
 `--judge-model` may be selected before any judgments exist; after that, use a
 new output directory. Story-generation concurrency defaults to six and can be
 set with `--concurrency` (1–8). Keep evaluation artifacts outside the live vault.
+
+### Live activation — 1 December 2026
+
+Activated code `60cb96c` at 11:33 Madrid by restarting only
+`com.haystack.server`. The new resident process started with Node 22.22.0, loaded
+today's existing story, and reported the scheduler running. The installed server
+and hourly plists, environment, 08:00–22:00 image window and 06:45 story preparation
+time remain unchanged. No launchd reinstall or schedule change was needed.
+
+Verification:
+
+- Scheduler status, `/kiosk` and the current image endpoint responded correctly;
+  the image endpoint returned HTTP 200 with a 4,168,893-byte PNG. A manual scheduler
+  trigger confirmed current-hour deduplication and retained render
+  `20261201_100044_0181e48d`.
+- Both public notes remained current for 1 December, matching the committed story
+  and original artwork; the recap remained at scene 11. Today's story JSON and
+  canonical-original descriptor were byte-identical before and after activation.
+- A real `DailyStoryPreparer` / `CodexStoryWriter` call used today's frozen
+  original, current Open-Meteo forecast and 14 recent stories copied into isolated
+  state. It prepared **Una mesa para el cuervo**, fourteen scenes with a bear and
+  a crow, in 177.4 seconds on the primary writer model. No live story or public note
+  was created by this verification.
+- One scene from that isolated story rendered through the production-configured
+  provider chain using OpenAI `gpt-image-2.6-sunburst` in 39.2 seconds. Its PNG and
+  story-provenance sidecar were committed to isolated output storage and resolved
+  successfully. Visual inspection found the bear and crow in the artwork and no
+  people. The verification image was not published to the live output directory.
+
+The new casting and variety rules are active for **new story preparation**.
+Today's committed story continues unchanged; the next scheduled preparation is
+**2 December at 06:45 Madrid**, with hourly image generation continuing through the
+existing active window. Its first scheduled image is at **08:00 Madrid**. The next
+natural morning execution and physical TV presentation were not observed in this
+deployment check.
+
+Local receipts, captured prompts, isolated story/image outputs and startup
+verification are retained under
+`~/.codex/artifacts/haystack-story-variety/2026-12-01-activation/`.
