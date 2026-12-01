@@ -178,11 +178,14 @@ The writer treats recent stories as history to vary rather than examples to
 imitate. Its last-14 memory includes bounded cast descriptions and every scene's
 action, alongside premise and ending. Age, relationships, cast size, activities
 and causal plot are preferences, never daily demographic quotas. Only the human
-minors exclusion is a hard content rule. Each story identity supplies a stable,
-optional age-band suggestion, independent of recent cast ages. Both adult age
-bands remain welcome; this is a creative starting point, not a daily quota. A
-first isolated pilot showed that always preferring the less-used historical
-age band simply inverted the older-cast bias toward young adults.
+minors exclusion is a hard content rule. Human protagonists now default to ages
+18–49, with older leads occasional. The previous whole-story seeded age-band
+suggestion has been removed. Choose supporting characters individually from the
+full adult range, without assigning everyone the protagonist's age band.
+Intergenerational relationships are welcome without requiring a mix or a default
+older-mentor/younger-learner plot. All actual co-protagonists retain their roles
+when evaluated. The initial evaluation and its historical casting policy are
+recorded in `docs/evaluations/2026-12-01-story-variety.md`.
 
 `npm run evaluate:story-variety` previews an isolated text experiment with zero
 model calls. With `-- --execute --out <separate-directory>`, it generates **30
@@ -195,8 +198,8 @@ memory change; it is not a simulation of a fresh rolling month.
 
 A separate `gpt-6-astra` judge reads the story text with old/new labels and numeric
 age metadata removed. Left/right placement is balanced across the 30 pairs. It
-classifies human protagonists, substantive activity families and causal plot
-patterns, then compares freshness and coherence separately. Frozen inputs,
+classifies all human cast members and human protagonists separately, substantive
+activity families and causal plot patterns, then compares freshness and coherence separately. Frozen inputs,
 prompts, thresholds, raw stories, judgments and JSON/Markdown reports stay under
 the explicit output directory (default `~/.codex/artifacts/haystack-story-variety/
 <UTC-date>`). No image provider, preparation service, public-note exporter or
@@ -204,8 +207,14 @@ live-vault writer is invoked.
 
 The agreed **batch flags** are:
 
-- Human protagonists aged **18–49 vs 50+**: flag either known-age group above 75%.
-  Unknown exact ages are reported separately; adulthood is judged from all story text.
+- Human protagonists: a soft preference for **85–90% aged 18–49**. Flag a share
+  below 85% for review; a share above 90% does not require adding older leads.
+  Unknown exact ages and known-age coverage are reported separately. Adulthood
+  is judged from all story text.
+- Full human cast and supporting-cast ages are reported separately. Counts of
+  casts spanning both adult age bands are informational, with no age-mix or
+  supporting-age quota. Spanning the two bands alone does not establish a
+  generational relationship or a substantial age gap.
 - Flag a substantive activity family above 20% of stories or on consecutive
   context dates. Bowling, croquet and pétanque share one aiming-games family.
 - Flag a causal plot family above one-third of stories. Renamed characters and
@@ -222,7 +231,8 @@ absence of future minors.
 Re-run the same `--out` to resume missing work without regenerating completed
 stories. `--judge-only` grades completed pairs without generation. `--candidate-only`
 generates revised stories for an experiment with separately prepared frozen
-baselines; the report stays incomplete until all baseline pairs are present. A different
+baselines; the report stays incomplete until all baseline pairs are present. The prompt, rubric and writer/judge schemas must match the frozen run to
+resume it; use a new directory after changing them. A different
 `--judge-model` may be selected before any judgments exist; after that, use a
 new output directory. Story-generation concurrency defaults to six and can be
 set with `--concurrency` (1–8). Keep evaluation artifacts outside the live vault.

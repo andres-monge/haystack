@@ -265,3 +265,15 @@ Code review: skipped (mechanical diff) — model-version substitution with match
 | Work | Status | Date |
 |------|--------|------|
 | Story variety and independent text evaluation | implemented; 30 paired cases complete, 28 revised freshness wins / 1 baseline / 1 tie; build and 688 tests pass; live service unchanged | 2026-12-01 |
+
+
+### Protagonist-first adult casting — 1 December 2026
+
+- [x] Remove whole-story age-band seeding; prefer younger adult protagonists while choosing supporting ages independently, with intergenerational stories allowed.
+- [x] Replace the symmetrical age-balance flag with the soft younger-lead preference; observe full and supporting human casts separately without quotas.
+- [x] Finish 30 fresh revised stories against the exact saved baselines, with blinded full-cast observations and freshness/coherence comparisons.
+- [x] Record results in `docs/evaluations/2026-12-01-younger-protagonists.md`, complete verification/review and preserve the resident live setup.
+
+| Work | Status | Date |
+|------|--------|------|
+| Younger adult protagonists with independent supporting ages | 30 new stories vs identical baselines; 29/33 (88%) younger protagonists, 32/39 (82%) younger full cast, seven casts span both bands; freshness27/2/1; build and695tests pass; no live activation | 2026-12-01 |

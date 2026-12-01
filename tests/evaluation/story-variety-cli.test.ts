@@ -32,7 +32,7 @@ fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify({isJudge})+'\\n');
 let value;
 if(isJudge){
  const d=JSON.parse(prompt.split('INPUT DATA:\\n')[1]);
- const p=s=>({humanProtagonists:[{id:'lead',age:Number(s.cast[0].identity.match(/(\\d+) años/)[1])}],minors:'absent',activities:['exploring'],plot:'discovery',coherent:true,evidence:'An explicitly adult lead explores.'});
+ const p=s=>{const humanCast=[{id:'lead',age:Number(s.cast[0].identity.match(/(\\d+) años/)[1])}];return {humanCast,humanProtagonists:humanCast,minors:'absent',activities:['exploring'],plot:'discovery',coherent:true,evidence:'An explicitly adult lead explores.'};};
  value={left:p(d.left),right:p(d.right),freshness:'tie',coherence:'tie',evidence:'Both have a coherent discovery.'};
 }else{
  const d=JSON.parse(prompt.split('INPUT DATA (JSON):\\n')[1]);
@@ -51,11 +51,16 @@ fs.writeFileSync(get('-o'),JSON.stringify(value));
   const manifestPath = join(out, 'manifest.json'), manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   expect(manifest.candidateSchemaHash).toMatch(/^[a-f0-9]{64}$/);
   expect(manifest.baselineSchemaHash).toMatch(/^[a-f0-9]{64}$/);
+  expect(manifest.judgeSchemaHash).toMatch(/^[a-f0-9]{64}$/);
   rmSync(join(out, 'cases/2026-01-30/candidate.json')); rmSync(join(out, 'cases/2026-01-30/judgment.json'));
   const resumed = run(); expect(resumed.status, resumed.stdout + resumed.stderr).toBe(0); expect(calls()).toBe(92);
   const goodManifest = JSON.stringify(manifest);
   manifest.candidateSchemaHash = 'wrong'; writeFileSync(manifestPath, JSON.stringify(manifest));
   const changed = run(); expect(changed.status).toBe(1); expect(changed.stderr).toContain('Frozen run configuration changed'); expect(calls()).toBe(92);
+  const changedJudge = JSON.parse(goodManifest); changedJudge.judgeSchemaHash = 'wrong';
+  writeFileSync(manifestPath, JSON.stringify(changedJudge));
+  const judgeDrift = run(); expect(judgeDrift.status).toBe(1);
+  expect(judgeDrift.stderr).toContain('Frozen run configuration changed'); expect(calls()).toBe(92);
   writeFileSync(manifestPath, goodManifest);
   const schemaPath = join(out, 'baseline-schema.mts'), alteredSnapshot = readFileSync(schemaPath, 'utf8') + '\n// retained audit marker\n';
   writeFileSync(schemaPath, alteredSnapshot);
