@@ -1,7 +1,20 @@
 import type { StoryRenderMetadata } from '../engine/types.js';
 import type { SupportedImageMimeType } from '../engine/provider-types.js';
 
-export interface StoryCharacter { id: string; identity: string }
+export interface StoryCharacter {
+  id: string;
+  identity: string;
+  /** Required on new writer proposals; absent on legacy stories, null for nonhumans. */
+  humanAge?: number | null;
+}
+export interface RecentStorySummary {
+  date: string;
+  title: string;
+  premise: string;
+  ending: string;
+  cast?: Pick<StoryCharacter, 'identity' | 'humanAge'>[];
+  actions?: string[];
+}
 export interface StoryScene { hour: number; presentCast: string[]; state: string; action: string }
 export interface DailyStory {
   schemaVersion: 1;

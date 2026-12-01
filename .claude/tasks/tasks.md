@@ -253,3 +253,15 @@ Code review: skipped (mechanical diff) — model-version substitution with match
 | Work | Status | Date |
 |------|--------|------|
 | OpenAI image model upgrade | 2.6 Sunburst configured and server restarted; first live 2.6 render pending | 2026-11-05 |
+
+### Story variety and independent text evaluation — 1 December 2026
+
+- [x] Add full adult-age guidance and history-aware activity/plot variation without animal, cast-size or relationship quotas.
+- [x] Require declared human ages on new writer proposals, preserve legacy story compatibility and carry ages into scene prompts.
+- [x] Share bounded cast/action memory between preparation and isolated evaluation; verify build and focused/full tests.
+- [x] Complete 30 matched baseline/revised story pairs and blinded independent text judgments; record results and limitations in `docs/evaluations/2026-12-01-story-variety.md`.
+- [x] Finish code review and verification. Live setup remains unchanged by explicit user instruction.
+
+| Work | Status | Date |
+|------|--------|------|
+| Story variety and independent text evaluation | implemented; 30 paired cases complete, 28 revised freshness wins / 1 baseline / 1 tie; build and 688 tests pass; live service unchanged | 2026-12-01 |

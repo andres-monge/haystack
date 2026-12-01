@@ -24,7 +24,7 @@ async function setup() {
   const weather = { getForecast } as unknown as WeatherProvider;
   const write = vi.fn(async (request: WriterRequest) => {
     const input = JSON.parse(request.prompt.split('INPUT DATA (JSON):\n')[1]);
-    return { ...story(input.identity.artworkHash), ...input.identity, scenes: input.hours.map((hour: number) => ({ hour, presentCast: ['ana'], state: 'La maceta está junto a la puerta.', action: 'Ana riega las flores.' })) };
+    return { ...story(input.identity.artworkHash), ...input.identity, cast: [{ id: 'ana', identity: 'Ana, mujer adulta de 28 años.', humanAge: 28 }], scenes: input.hours.map((hour: number) => ({ hour, presentCast: ['ana'], state: 'La maceta está junto a la puerta.', action: 'Ana riega las flores.' })) };
   });
   const config = { store, stateDir: path.join(d, 'stories'), writer: { write }, imageDir, location, weather, activeStart: 9, activeEnd: 12 };
   return { d, store, config, write, getForecast };
@@ -122,4 +122,17 @@ describe('daily preparation', () => {
     expect(await preparer.prepare({ now })).toBeNull(); expect(write).not.toHaveBeenCalled();
     const ready = await preparer.prepare({ now, retryFailed: true }); expect(ready?.story.scenes).toHaveLength(24);
   });
+});
+
+
+it('rejects a new proposal missing human ages instead of committing it as legacy data', async () => {
+  const { config, write, store } = await setup();
+  const valid = write.getMockImplementation()!;
+  write.mockImplementation(async request => {
+    const proposed = await valid(request);
+    return { ...proposed, cast: [{ id: 'ana', identity: 'Ana, mujer adulta.' }] };
+  });
+  expect(await new DailyStoryPreparer(config).prepare({ now })).toBeNull();
+  expect(await store.load(date)).toBeNull();
+  expect(store.loadFailure(date)?.error).toBe('story_validation_failed');
 });

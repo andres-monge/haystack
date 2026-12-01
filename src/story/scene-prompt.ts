@@ -5,7 +5,10 @@ import type { DailyStory, StoryScene } from './types.js';
 /** Current scene only: future entrances, trailer and ending stay private story data. */
 export function composeScenePrompt(story: DailyStory, scene: StoryScene, scenario: Scenario, hasPrevious: boolean): string {
   const cast = scene.presentCast.map(id => story.cast.find(character => character.id === id)!)
-    .map(character => ({ id: character.id, identity: character.identity }));
+    .map(character => ({
+      id: character.id, identity: character.identity,
+      ...(character.humanAge === undefined ? {} : { humanAge: character.humanAge }),
+    }));
   return [
     'Render this complete visible scene as an edit of the canonical original artwork.',
     'Preserve the exact artistic style, medium, brushwork and character identity. Keep permanent architecture, setting and environment layout identical. Keep the original camera angle, framing and permanent architectural geometry. Allow the temporary composition to change substantially as required by the current scene: foreground objects and people may be prominent through natural perspective, and activity can occupy the whole existing frame. Do not preserve empty spaces or obsolete foreground staging. Place temporary props and characters only where physically plausible; do not introduce modern or anachronistic elements. Do not add text, watermarks or UI elements.',

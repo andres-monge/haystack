@@ -8,11 +8,23 @@ import type { OutputStore, ResolvedOutput } from '../storage/output-store.js';
 import { getCurrentHourInTimezone } from '../server/timezone.js';
 import { getDateString } from '../server/image-rotation.js';
 import { assertStoryDate, validateStory } from './schema.js';
-import type { ContinuitySnapshot, DailyStory, ImageSnapshot, ReadyStory, StoryFailure, StoryReferences, StoryRenderProvenance } from './types.js';
+import type { ContinuitySnapshot, DailyStory, ImageSnapshot, ReadyStory, RecentStorySummary, StoryFailure, StoryReferences, StoryRenderProvenance } from './types.js';
 
 interface ProgressRecord { renderId: string; sha256: string; createdAt: string; scenarioHour: number; timestampLocal: string; story: StoryRenderProvenance }
 interface ContinuityRecord extends ContinuitySnapshot { storyId: string; date: string; artworkHash: string }
 const extension = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' } as const;
+
+/** Shared bounded memory contract for preparation and offline comparisons. */
+export function summarizeStory(story: DailyStory): RecentStorySummary {
+  return {
+    date: story.date, title: story.title.slice(0, 160), premise: story.premise.slice(0, 900), ending: story.ending.slice(0, 500),
+    cast: story.cast.slice(0, 8).map(character => ({
+      identity: character.identity.slice(0, 240),
+      ...(character.humanAge === undefined ? {} : { humanAge: character.humanAge }),
+    })),
+    actions: story.scenes.map(scene => scene.action.slice(0, 180)),
+  };
+}
 
 /** Daily story storage is separate from OutputStore retention. JSON promotion is the commit point. */
 export class StoryStore {
@@ -76,12 +88,15 @@ export class StoryStore {
   }
   clearFailure(date: string): void { fs.rmSync(this.file(date, 'failure.json'), { force: true }); }
 
-  async recentSummaries(limit = 14): Promise<{ date: string; title: string; premise: string; ending: string }[]> {
+  async recentSummaries(limit = 14): Promise<RecentStorySummary[]> {
     const summaries = [];
     for (const date of fs.readdirSync(this.baseDir).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse()) {
       if (summaries.length >= limit) break;
       const ready = await this.load(date);
-      if (ready) summaries.push({ date, title: ready.story.title, premise: ready.story.premise, ending: ready.story.ending });
+      if (ready) {
+        const story = ready.story;
+        summaries.push(summarizeStory(story));
+      }
     }
     return summaries;
   }

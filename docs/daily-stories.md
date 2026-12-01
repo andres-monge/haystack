@@ -164,3 +164,65 @@ Three isolated subscription-writer calls used the same full fourteen-scene input
 All three returned valid fourteen-scene stories on the primary model, with no observed transport, rate-limit, capacity or authentication failure. The CLI reached its turn-start event in under two seconds; the remaining time was spent awaiting the model response. The captured startup warning in the server-environment runs concerned the enabled experimental skill-discovery flag. This reproduces a concrete timeout defect: the former deadline would terminate healthy requests before they could return, while the deployed 300-second primary allowance admits these cases. It supports slow but successful generation as a cause of this failure mode; it does not identify the discarded details of every morning failure, particularly the separate generic 08:00 preparation failure.
 
 A regression test replays a healthy 218-second response at 100x clock speed, including deadline accounting: the former shared budget times out, while the current default completes on the primary. Build and all 666 tests pass. Sanitized event receipts, isolated output stories and the probe harness are retained privately under `~/.haystack/story-evaluations/20261104-writer-latency/`; they are not public handoffs. The live writer already uses the verified longer deadline, so this follow-up required no server restart or additional image generation.
+
+### Story variety evaluation (local only)
+
+New writer proposals declare `humanAge` for each cast member: an integer of at
+least 18 for a human, or `null` for an animal or other nonhuman. Human identity
+text also states the numeric age for rendering. Existing v1 stories without the
+field remain readable. This validates declared ages, not the semantic truth of
+free text: the story evaluator checks for contradictory ages or human minors.
+Animals have no age restriction or quota.
+
+The writer treats recent stories as history to vary rather than examples to
+imitate. Its last-14 memory includes bounded cast descriptions and every scene's
+action, alongside premise and ending. Age, relationships, cast size, activities
+and causal plot are preferences, never daily demographic quotas. Only the human
+minors exclusion is a hard content rule. Each story identity supplies a stable,
+optional age-band suggestion, independent of recent cast ages. Both adult age
+bands remain welcome; this is a creative starting point, not a daily quota. A
+first isolated pilot showed that always preferring the less-used historical
+age band simply inverted the older-cast bias toward young adults.
+
+`npm run evaluate:story-variety` previews an isolated text experiment with zero
+model calls. With `-- --execute --out <separate-directory>`, it generates **30
+baseline plus 30 revised full stories**, using the same artwork, identity, hours
+and representative frozen weather for each pair. The baseline prompt/schema are
+pinned to commit `541b827`; override with `--baseline-ref`. Each pair receives
+its historical prior-14 context: the baseline gets the original brief summaries,
+the revised writer gets enriched memory. This isolates the combined prompt and
+memory change; it is not a simulation of a fresh rolling month.
+
+A separate `gpt-6-astra` judge reads the story text with old/new labels and numeric
+age metadata removed. Left/right placement is balanced across the 30 pairs. It
+classifies human protagonists, substantive activity families and causal plot
+patterns, then compares freshness and coherence separately. Frozen inputs,
+prompts, thresholds, raw stories, judgments and JSON/Markdown reports stay under
+the explicit output directory (default `~/.codex/artifacts/haystack-story-variety/
+<UTC-date>`). No image provider, preparation service, public-note exporter or
+live-vault writer is invoked.
+
+The agreed **batch flags** are:
+
+- Human protagonists aged **18–49 vs 50+**: flag either known-age group above 75%.
+  Unknown exact ages are reported separately; adulthood is judged from all story text.
+- Flag a substantive activity family above 20% of stories or on consecutive
+  context dates. Bowling, croquet and pétanque share one aiming-games family.
+- Flag a causal plot family above one-third of stories. Renamed characters and
+  changed props do not establish a new plot.
+- Report blinded freshness/coherence wins, losses and ties, plus 95% Wilson
+  intervals for decisive votes. A preference is not a calibrated quality score.
+
+No animal, cast-size or relationship quota is measured. Generic `other` labels
+are reported but not collapsed into one allegedly repeated activity or plot.
+The taxonomy and judge may still misclassify stories; these results are not
+independently human-calibrated. They also do not prove image compliance or the
+absence of future minors.
+
+Re-run the same `--out` to resume missing work without regenerating completed
+stories. `--judge-only` grades completed pairs without generation. `--candidate-only`
+generates revised stories for an experiment with separately prepared frozen
+baselines; the report stays incomplete until all baseline pairs are present. A different
+`--judge-model` may be selected before any judgments exist; after that, use a
+new output directory. Story-generation concurrency defaults to six and can be
+set with `--concurrency` (1–8). Keep evaluation artifacts outside the live vault.

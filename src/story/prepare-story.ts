@@ -7,7 +7,7 @@ import { OpenMeteoProvider } from '../weather/open-meteo.js';
 import type { HourlyConditions, WeatherProvider } from '../weather/types.js';
 import { StoryWriterError, type StoryWriter } from './codex-writer.js';
 import { buildWriterPrompt } from './writer-prompt.js';
-import { STORY_JSON_SCHEMA, validateStory } from './schema.js';
+import { STORY_WRITER_JSON_SCHEMA, validateWriterStory } from './schema.js';
 import { StoryStore } from './story-store.js';
 import type { ReadyStory } from './types.js';
 
@@ -93,9 +93,9 @@ export class DailyStoryPreparer {
         stage = 'recent_summaries';
         const recentStories = await store.recentSummaries(14);
         stage = 'writer';
-        const proposal = await writer.write({ imagePath: original.path, schema: STORY_JSON_SCHEMA, prompt: buildWriterPrompt({ identity, hours: this.hours, forecast: hourly, recentStories }) });
+        const proposal = await writer.write({ imagePath: original.path, schema: STORY_WRITER_JSON_SCHEMA, prompt: buildWriterPrompt({ identity, hours: this.hours, forecast: hourly, recentStories }) });
         stage = 'story_validation';
-        const story = validateStory(proposal, { ...identity, hours: this.hours });
+        const story = validateWriterStory(proposal, { ...identity, hours: this.hours });
         stage = 'story_commit';
         const result = await store.commit(story, this.hours);
         store.clearFailure(date);

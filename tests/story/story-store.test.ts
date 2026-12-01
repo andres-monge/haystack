@@ -1,3 +1,4 @@
+import type { DailyStory } from '../../src/story/types.js';
 import { mkdtempSync, rmSync, writeFileSync, readdirSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -123,4 +124,34 @@ it('retains uncaptured commits while original is unavailable, then recovers befo
   await outputs.save(await image('yellow'), { ...metadata(s, 'render-3', 11), story: undefined });
   expect(await outputs.resolve('render-1')).toBeNull();
   expect(store.committedHours(s, now)).toEqual([9]);
+});
+
+
+it('remembers cast ages and every scene activity, including a game absent from the premise', async () => {
+  const d = dir(); const store = new StoryStore(join(d, 'stories'));
+  const original = await store.snapshotOriginal('2026-10-10', await image());
+  const s = story(original.sha256);
+  s.scenes[1].action = 'Ana juega a los bolos.';
+  await store.commit(s, hours);
+  const summary = (await store.recentSummaries(14))[0];
+  expect(summary.cast).toEqual([{ identity: s.cast[0].identity }]);
+  expect(summary.actions).toEqual(s.scenes.map(scene => scene.action));
+});
+
+it('bounds long recent-story evidence while retaining each action and available human age', async () => {
+  const d = dir(); const store = new StoryStore(join(d, 'stories'));
+  const original = await store.snapshotOriginal('2026-10-10', await image());
+  const s: DailyStory = story(original.sha256);
+  s.premise = 'p'.repeat(5000); s.ending = 'e'.repeat(5000);
+  s.cast = [{ id: 'ana', identity: 'Ana adulta de 28 años. ' + 'c'.repeat(1000), humanAge: 28 }];
+  s.scenes[1].action = 'Juego visible. ' + 'a'.repeat(1000);
+  await store.commit(s, hours);
+  const summary = (await store.recentSummaries(1))[0];
+  expect(summary.premise.length).toBeLessThanOrEqual(900);
+  expect(summary.ending.length).toBeLessThanOrEqual(500);
+  expect(summary.cast?.[0].identity.length).toBeLessThanOrEqual(240);
+  expect(summary.cast?.[0].humanAge).toBe(28);
+  expect(summary.actions).toHaveLength(hours.length);
+  expect(summary.actions?.[1]).toMatch(/^Juego visible/);
+  expect(summary.actions?.[1].length).toBeLessThanOrEqual(180);
 });
