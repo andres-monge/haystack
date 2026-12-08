@@ -16,6 +16,7 @@ import {
 import type { ComparisonProviderKeys } from "../comparison/types.js";
 
 const VALID_MODELS: ReadonlySet<GeminiConfig["model"]> = new Set([
+  "gemini-nano-banana-3",
   "gemini-nano-banana-2.1",
   "gemini-3.1-flash-lite-image",
   "gemini-3.1-flash-image",

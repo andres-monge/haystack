@@ -73,15 +73,19 @@ CONCEPTS.md     — Shared project vocabulary for domain entities, processes, an
 
 | Model | ID | Use case |
 |-------|----|----------|
+| Nano Banana 3 | `gemini-nano-banana-3` | Deployed hourly/story primary: 2K, high thinking, native PNG via Interactions |
 | Nano Banana 2.1 | `gemini-nano-banana-2.1` | Default -- hourly/story fallback (1K), improved reference consistency |
 | Flash Lite Image | `gemini-3.1-flash-lite-image` | Optional -- fast, cheapest, single-image edits (1K only) |
 | 3.1 Flash Image | `gemini-3.1-flash-image` | Extend artwork (2K default), thinking mode |
 | Pro Image | `gemini-3-pro-image` | High quality, up to 4K |
 | Flash Image (retiring) | `gemini-2.5-flash-image` | Retires October 2026; migrate before then |
 
-The default production chain is OpenAI `gpt-image-2.6-sunburst` at medium quality,
-then Gemini, then xAI. `HAYSTACK_IMAGE_PROVIDER_ORDER` can override the provider
-order without changing code.
+The deployed production chain is Gemini `gemini-nano-banana-3` at 2K/high thinking
+with native PNG output, then OpenAI `gpt-image-2.6-sunburst` at medium quality,
+then xAI. This deployment sets `HAYSTACK_MODEL=gemini-nano-banana-3` and
+`HAYSTACK_IMAGE_PROVIDER_ORDER=gemini,openai,xai` explicitly; unset configuration
+retains the older defaults below. Nano Banana 3 uses the Interactions API and
+requires `@google/genai` 2.0.0 or newer; other Gemini models retain generateContent.
 
 ## Environment variables
 

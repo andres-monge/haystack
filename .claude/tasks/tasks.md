@@ -1,5 +1,15 @@
 # Phase A1 — Build Roadmap
 
+## Nano Banana 3 primary — 8 December 2026
+
+- [x] Add Nano Banana 3 support with 2K/high thinking and explicit native PNG through the current Interactions API; preserve original-first story references and existing Gemini extension models.
+- [x] Upgrade the Google SDK to 2.32.0 after a live preflight confirmed the old Interactions schema is rejected, retaining Node 20 compatibility. The final adapter with two synthetic references and ultra-high input detail returned a 2720×1530 PNG in 32.8 seconds; no production image or story state was changed by the smoke checks.
+- [x] Complete code review, build and all 700 tests; deploy `gemini,openai,xai` and restart the live server. Sunburst remains medium quality as first fallback. Scheduler health and unchanged latest frame confirmed; the next normal render is 08:00 Madrid on 9 December. Lint remains unavailable because the existing ESLint 9 configuration is missing.
+
+| Work | Status | Date |
+|------|--------|------|
+| Nano Banana 3 primary | deployed; code review, build, 700 tests and live synthetic adapter check pass | 2026-12-08 |
+
 > Source plan: `docs/plans/2026-02-10-feat-gemini-image-editing-pipeline-plan.md`
 > Task details: `.claude/tasks/{1..11}.json`
 > How to use: Open a Claude Code session and say _"Read .claude/tasks/ and do the next unchecked task"_

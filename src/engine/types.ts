@@ -95,6 +95,7 @@ export type AspectRatio = ConfiguredAspectRatio;
 
 export interface GeminiConfig {
   model:
+    | "gemini-nano-banana-3"
     | "gemini-nano-banana-2.1"
     | "gemini-3.1-flash-lite-image"
     | "gemini-3.1-flash-image"
@@ -103,6 +104,8 @@ export interface GeminiConfig {
   /** Optional — omit to let the API match the input image's aspect ratio. */
   aspectRatio?: AspectRatio;
   imageSize?: "512" | "1K" | "2K" | "4K"; // Supported by 3.1 Flash and Pro (512 is 3.1 Flash only)
+  /** Explicit native output format for Nano Banana 3. */
+  outputMimeType?: "image/png";
   /** Optional seed for more reproducible outputs. */
   seed?: number;
   /** Gemini 3 reasoning effort for image planning. */

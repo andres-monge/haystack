@@ -4,6 +4,7 @@ import {
   GoogleGenAI,
   PartMediaResolutionLevel,
   ThinkingLevel,
+  type GoogleGenAIInteraction,
 } from "@google/genai";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -82,6 +83,8 @@ function policyReason(
 
 function isGeminiTransportTimeout(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
+  if ("cause" in error && error.cause instanceof Error && error.cause !== error
+    && isGeminiTransportTimeout(error.cause)) return true;
 
   const name = error.name.toLowerCase();
   const code = "code" in error && typeof error.code === "string"
@@ -123,11 +126,13 @@ export class GeminiTimeoutError extends Error {
 /** Wraps the @google/genai SDK for image editing operations. */
 export class GeminiClient implements ImageEditClient {
   private client: GoogleGenAI;
+  private readonly timeoutMs: number;
 
   constructor(apiKey?: string, options: GeminiClientOptions = {}) {
+    this.timeoutMs = options.timeoutMs ?? API_TIMEOUT_MS;
     const httpOptions = {
       apiVersion: "v1beta",
-      timeout: options.timeoutMs ?? API_TIMEOUT_MS,
+      timeout: this.timeoutMs,
       retryOptions: { attempts: 1 },
     };
     // Only pass apiKey when explicitly provided, so the SDK can fall back
@@ -165,6 +170,10 @@ export class GeminiClient implements ImageEditClient {
       throw new Error(
         `Image exceeds maximum size of ${MAX_IMAGE_SIZE / (1024 * 1024)} MB`,
       );
+    }
+
+    if (config.model === "gemini-nano-banana-3") {
+      return this.editNanoBanana3(imageBuffer, prompt, config, referenceImages);
     }
 
     // Build imageConfig only with fields that are set
@@ -257,6 +266,63 @@ export class GeminiClient implements ImageEditClient {
           }
         : undefined,
       finishReason: candidate?.finishReason as string | undefined,
+    };
+  }
+
+  private async editNanoBanana3(
+    source: Buffer,
+    prompt: string,
+    config: GeminiConfig,
+    references: readonly Buffer[],
+  ): Promise<EditImageResult> {
+    // Interactions exposes native PNG selection, which generateContent does not.
+    let response: GoogleGenAIInteraction;
+    try {
+      response = await this.client.interactions.create({
+        model: config.model,
+        input: [
+          { type: "text", text: prompt },
+          ...[source, ...references].map(bytes => ({
+            type: "image" as const,
+            mime_type: this.detectMimeType(bytes),
+            data: bytes.toString("base64"),
+            ...(config.inputMediaResolution ? { resolution: config.inputMediaResolution } : {}),
+          })),
+        ],
+        store: false,
+        response_format: {
+          type: "image",
+          mime_type: config.outputMimeType ?? "image/png",
+          image_size: config.imageSize ?? "2K",
+          ...(config.aspectRatio ? { aspect_ratio: config.aspectRatio } : {}),
+        },
+        generation_config: {
+          thinking_level: "high",
+          ...(config.seed !== undefined ? { seed: config.seed } : {}),
+        },
+      }, {
+        timeout: this.timeoutMs,
+        maxRetries: 0,
+        signal: config.abortSignal,
+        headers: { "Api-Revision": "2026-05-20" },
+      });
+    } catch (error) {
+      if (isGeminiTransportTimeout(error)) throw new GeminiTimeoutError();
+      throw error;
+    }
+    const image = response.output_image;
+    if (response.status !== "completed" || !image?.data) {
+      throw new GeminiNoImageError(response.status);
+    }
+    return {
+      imageBuffer: Buffer.from(image.data, "base64"),
+      responseText: response.output_text,
+      responseId: response.id,
+      usageMetadata: response.usage ? {
+        promptTokenCount: response.usage.total_input_tokens,
+        candidatesTokenCount: response.usage.total_output_tokens,
+        totalTokenCount: response.usage.total_tokens,
+      } : undefined,
     };
   }
 
@@ -355,7 +421,8 @@ export class GeminiImageProvider implements ImageProviderAdapter {
       const result = await this.client.editImage(input.source.bytes, input.prompt, {
         model,
         ...(aspectRatio ? { aspectRatio } : {}),
-        imageSize: input.output.stage === "normal" ? "1K" : "2K",
+        imageSize: model === "gemini-nano-banana-3" || input.output.stage !== "normal" ? "2K" : "1K",
+        ...(model === "gemini-nano-banana-3" ? { outputMimeType: "image/png" as const } : {}),
         thinkingLevel: "high",
         inputMediaResolution: "ultra_high",
         ...(input.output.stage === "normal" && this.seed !== undefined
@@ -369,6 +436,9 @@ export class GeminiImageProvider implements ImageProviderAdapter {
           input.source,
           input.output,
         );
+        if (model === "gemini-nano-banana-3" && image.mimeType !== "image/png") {
+          return geminiImageFailure(model, new ImageValidationError("mime_mismatch"));
+        }
         return {
           outcome: "successful",
           provider: "gemini",
