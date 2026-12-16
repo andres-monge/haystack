@@ -16,7 +16,7 @@ without AI usage, or use separately authorized image/story generation.
 | Task | Start here |
 |------|------------|
 | Sony KD-55XE8096, Projectivy Home override, native Haystack DreamService, remote exit, recovery | [TV integration](docs/tv-integration.md), [Android TV app](android-tv/README.md) |
-| Daily untouched artwork, paused AI usage, installed household launcher | [Originals-only operation](docs/originals-only.md), `src/server/start-originals.ts` |
+| Originals-only display and installed household launcher | [Originals-only operation](docs/originals-only.md), `src/server/start-originals.ts` |
 | Generation models/configuration, launchd templates, Pi HDMI 1 fallback | [Server and Pi operations](docs/server-and-pi-operations.md) |
 | Pi stale image / Mac LAN address | [Verified LAN recovery](docs/solutions/integration-issues/raspberry-pi-kiosk-hardcoded-mac-ip.md) |
 | Daily stories, continuity, retry/export, public-note contracts | [Daily stories](docs/daily-stories.md) |
@@ -25,9 +25,9 @@ without AI usage, or use separately authorized image/story generation.
 
 ## Household operating boundaries
 
-- Preserve the user's current AI pause/display mode. A working TV display must
-  not require image generation, story preparation, paid test calls, or restoring
-  the hourly trigger. Read the installed runtime configuration before changes.
+- Inspect the installed runtime configuration before operational changes. Scope
+  changes to display mode, generation, and schedules to the user's authorization;
+  do not infer them from historical setup notes.
 - Preserve Projectivy's accepted Home override, native screensaver selection,
   five-minute delay, household apps, and Pi fallback unless the task changes them.
 - Use live TV actions within the user's authorized scope and availability.
