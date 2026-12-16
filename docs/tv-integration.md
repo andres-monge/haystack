@@ -1,5 +1,27 @@
 # Sony TV integration: baseline and recovery
 
+## Latest inspection — 16 December 2026
+
+The native Sony screensaver and Projectivy Home remain the household path; Pi
+HDMI 1 is an independent fallback. AI generation is currently paused and the Mac
+serves daily originals; see [originals-only operation](originals-only.md).
+The native app requires safe presentation IDs and `/api/outputs/<id>` image URLs;
+the originals server now preserves that contract.
+
+Read-only diagnostics found the TV at `192.168.0.13:5555` (the `.24` address below
+is historical), Android 9, Haystack v5 and Projectivy 4.74/code 101, updated
+November 23. Confirm reachability and device identity before future diagnostics.
+Projectivy accessibility was connected, input dispatch enabled/unfrozen, and Home
+foreground. Available logs show a normal native dream exit; last-ANR reported no
+ANR since boot and the crash buffer was empty. The intermittent Home/Back failure
+is unresolved, not disproved by that healthy snapshot. Capture dream, focused
+window, input/accessibility and recent error state during a recurrence before
+dismissing it. No settings, APKs or input commands were changed in this inspection.
+Private evidence is under ignored `tv-local/20261216-home-back/`.
+
+The dated acceptance records below retain their original scope and evidence.
+
+
 Status on 18 October 2026: **Projectivy Home and qualitative Home/HDMI responsiveness are accepted. Production v5 now adds the Pi-style two-second artwork fade, accepted as smooth by Andrés. Native current art, whole-pixel end placement, same-ID refresh/retry, offline process recovery and a combined offline-device reboot passed; exact production restoration and injected standby/wake with natural current art passed. Netflix and phone-Cast six-minute playback checks passed on v4; they were not repeated for v5. No numerical navigation speedup, measured panel-wake time or universal HDMI-idle support is claimed. Continue Watching is currently populated, with no repair or preference change made during the final inspection.**
 
 The [revised proposal](plans/2026-10-18-0839-feat-sony-tv-haystack-integration-plan.md) keeps dynamic Home art optional, targeted cleanup/privacy separate, and native idle artwork independent. Following a new explicit free-TV authorization and disclosure of the accessibility service's broader window-content/key-filtering capability, Andrés installed Projectivy and enabled its own launcher override manually. Stock Home remains enabled. See [the current Home evidence](#accepted-home-and-manual-setup--18-october-2026) for the accepted checks and their source.
