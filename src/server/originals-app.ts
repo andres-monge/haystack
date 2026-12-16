@@ -2,6 +2,7 @@
 import express from "express";
 import * as path from "node:path";
 import * as fs from "node:fs";
+import { createHash } from "node:crypto";
 import { getDateString, getImageForToday } from "./image-rotation.js";
 
 export function createOriginalsApp(config: {
@@ -11,6 +12,14 @@ export function createOriginalsApp(config: {
 }) {
   const app = express();
   const imageDir = path.resolve(config.imageDir);
+  function selection() {
+    const now = config.now?.() ?? new Date();
+    const image = getImageForToday(imageDir, config.timezone, now);
+    if (!image) return null;
+    const filename = path.basename(image);
+    const suffix = createHash("sha256").update(filename).digest("hex").slice(0, 16);
+    return { image, id: `original-${getDateString(now, config.timezone)}-${suffix}` };
+  }
   app.get("/kiosk", (_req, res) => {
     res.sendFile(path.resolve("public/kiosk.html"));
   });
@@ -19,17 +28,24 @@ export function createOriginalsApp(config: {
   });
   app.get("/api/latest", (_req, res) => {
     res.set("Cache-Control", "no-store");
-    const now = config.now?.() ?? new Date();
-    const image = getImageForToday(imageDir, config.timezone, now);
-    if (!image) {
+    const selected = selection();
+    if (!selected) {
       res.status(404).json({ error: "No original artwork available" });
       return;
     }
-    const filename = path.basename(image);
     res.json({
-      metadata: { id: `original-${getDateString(now, config.timezone)}-${filename}` },
-      imageUrl: `/api/originals/${encodeURIComponent(filename)}`,
+      metadata: { id: selected.id },
+      imageUrl: `/api/outputs/${selected.id}`,
     });
+  });
+  // Match the native Sony client's strict presentation contract as well as Pi.
+  app.get("/api/outputs/:id", (req, res) => {
+    const selected = selection();
+    if (!selected || req.params.id !== selected.id) {
+      res.sendStatus(404);
+      return;
+    }
+    res.sendFile(selected.image);
   });
   // Serve image files only; never expose artwork sidecars or arbitrary paths.
   app.get("/api/originals/:filename", (req, res) => {

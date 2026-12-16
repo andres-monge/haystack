@@ -19,12 +19,18 @@ it("serves original bytes, rotates at local midnight and exposes no generation r
   let now = new Date("2026-12-16T22:59:00Z");
   const app = createOriginalsApp({ imageDir: temp, timezone: "Europe/Madrid", now: () => now });
   const first = await request(app).get("/api/latest").expect(200);
-  expect(first.body.imageUrl).toBe("/api/originals/a.png");
+  expect(first.body.metadata.id).toMatch(/^[A-Za-z0-9_-]+$/);
+  expect(first.body.imageUrl).toBe(`/api/outputs/${first.body.metadata.id}`);
   const image = await request(app).get(first.body.imageUrl).expect(200);
   expect(image.body.toString()).toBe("original-a");
   expect((await request(app).get("/api/latest")).body.metadata.id).toBe(first.body.metadata.id);
   now = new Date("2026-12-16T23:00:00Z");
-  expect((await request(app).get("/api/latest")).body.imageUrl).toBe("/api/originals/b.png");
+  const next = await request(app).get("/api/latest").expect(200);
+  expect(next.body.metadata.id).not.toBe(first.body.metadata.id);
+  const nextImage = await request(app).get(next.body.imageUrl).expect(200);
+  expect(nextImage.body.toString()).toBe("original-b");
+  await request(app).get(first.body.imageUrl).expect(404);
+  await request(app).get("/api/outputs/arbitrary").expect(404);
   for (const route of ["generate", "scheduler/trigger", "scheduler/resume", "override", "extend-artwork"]) {
     await request(app).post(`/api/${route}`).expect(404);
   }

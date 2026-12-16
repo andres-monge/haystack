@@ -2,6 +2,7 @@
 
 ## Daily originals — 16 December 2026
 
+- [x] Preserve the native Sony screensaver presentation contract (safe IDs and `/api/outputs/<id>`); regression-check original bytes and midnight changes.
 - [x] Add a credential-free originals kiosk with daily rotation and no generation endpoints.
 - [x] Verify original bytes, Madrid midnight rollover, disabled generation routes, and TypeScript build.
 - [x] Switch the household runtime to originals; disable the hourly backup trigger.

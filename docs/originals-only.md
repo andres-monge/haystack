@@ -1,7 +1,9 @@
 # Daily originals without AI usage
 
 Run `npx tsx src/server/start-originals.ts` to serve the existing `/kiosk`
-with one untouched artwork per local day. This separate entry point does not
+with one untouched artwork per local day. The native Sony DreamService also
+uses this server: `/api/latest` returns an ID matching `[A-Za-z0-9_-]+` and
+an image URL exactly `/api/outputs/<id>`, as required by its strict client. This separate entry point does not
 load credentials, the generation pipeline, story preparation, or weather.
 Generation and scheduler mutation endpoints are absent.
 
