@@ -1,5 +1,16 @@
 # Phase A1 — Build Roadmap
 
+## Daily originals — 16 December 2026
+
+- [x] Add a credential-free originals kiosk with daily rotation and no generation endpoints.
+- [x] Verify original bytes, Madrid midnight rollover, disabled generation routes, and TypeScript build.
+- [x] Switch the household runtime to originals; disable the hourly backup trigger.
+
+| Work | Status | Date |
+|------|--------|------|
+| Daily originals | deployed; AI and story generation paused | 2026-12-16 |
+
+
 ## Nano Banana 3 primary — 8 December 2026
 
 - [x] Add Nano Banana 3 support with 2K/high thinking and explicit native PNG through the current Interactions API; preserve original-first story references and existing Gemini extension models.
