@@ -1,5 +1,34 @@
 # Sony TV integration: baseline and recovery
 
+## Home-button recurrence isolated — 19 December 2026
+
+The owner reported being stuck on artwork on HDMI 1. Live capture showed Sony's
+HDMI viewer (`com.sony.dtv.tvx/.MainActivity`, passthrough HW2 mapped to HDMI 1),
+with no native dream active. Back events reached that viewer and did not leave
+the input; this incident was not a Haystack DreamService exit failure.
+
+The physical Home failure was reproduced. Raw IR capture recorded Home down/up
+while HDMI stayed foreground; injected Android Home returned to Projectivy.
+Reconnecting Projectivy's accessibility service did not fix the physical failure.
+Temporarily removing only that service allowed the same physical Home button to
+open stock Sony Home, confirmed by the owner. Both exact accessibility settings
+were restored and read back; Projectivy's Home override remains in place. No
+launcher data, APK, screensaver policy, server mode or generation settings changed.
+
+This implicates the accessibility Home override path. A [matching upstream report
+for Projectivy 4.74 on Sony Android TV 9](https://github.com/spocky/miproja1/issues/736)
+describes the same physical/injected/bypass distinction. Its stale foreground-state
+explanation is unconfirmed here; it does not establish a fixed release. Do not
+attribute this incident to the remote, native screensaver or Pi browser freeze.
+
+Diagnostic Home restored Projectivy during this session. Opening another app and
+then pressing Home is a possible workaround suggested by the upstream report,
+not a verified permanent repair on this TV. Avoid clearing data, removing stock
+Home, or changing the accepted launcher setup as an assumed fix. Private raw
+traces and exact temporary-change restoration records are under ignored
+`tv-local/stuck-home-back/recurrence/`.
+
+
 ## Latest inspection — 16 December 2026
 
 The native Sony screensaver and Projectivy Home remain the household path; Pi
